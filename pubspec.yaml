@@ -45,6 +45,7 @@ dependencies:
   flutter_bloc: ^9.1.1
   firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +72,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/cars/
+    - assets/image/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
