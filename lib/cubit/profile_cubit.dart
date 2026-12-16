@@ -18,7 +18,7 @@ class ProfileState {
 
 class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit() : super(ProfileState(isLoading: true)) {
-    loadProfile(); 
+    loadProfile();
   }
 
   final user = FirebaseAuth.instance.currentUser;

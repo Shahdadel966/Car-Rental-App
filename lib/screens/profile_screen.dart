@@ -1,3 +1,4 @@
+
 // import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/screens/Login/Login.dart';
@@ -29,13 +30,13 @@ class ProfileScreen extends StatelessWidget {
   //     (route) => false,
   //   );
   // }
-Future<void> logout(BuildContext context) async {
-  Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-    MaterialPageRoute(
-      builder: (context) => const Login(),
-    ),
-    (route) => false,
-  );
+  Future<void> logout(BuildContext context) async {
+    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const Login(),
+      ),
+          (route) => false,
+    );
   }
   @override
   Widget build(BuildContext context) {
@@ -128,10 +129,10 @@ Future<void> logout(BuildContext context) async {
                       //   onTap: () => logout(context),
                       // ),
                       ListTile(
-  leading: const Icon(Icons.logout, color: Colors.red),
-  title: const Text('Log Out', style: TextStyle(color: Colors.red)),
-  onTap: () => logout(context),
-),
+                        leading: const Icon(Icons.logout, color: Colors.red),
+                        title: const Text('Log Out', style: TextStyle(color: Colors.red)),
+                        onTap: () => logout(context),
+                      ),
                     ],
                   ),
                 ),
