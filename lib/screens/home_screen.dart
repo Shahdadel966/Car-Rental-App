@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/screens/profile_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/car_cubit.dart';
 import '../widgets/car_card.dart';
@@ -315,9 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const TemporaryScreen(
-                  title: 'My Profile',
-                ),
+                builder: (context) => const ProfileScreen(),
               ),
             ).then((_) {
               if (mounted) {
