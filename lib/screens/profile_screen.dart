@@ -36,9 +36,7 @@ Future<void> logout(BuildContext context) async {
     ),
     (route) => false,
   );
-
-  // Google sign out is not required to navigate to Login.
-}
+  }
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
