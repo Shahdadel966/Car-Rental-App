@@ -599,6 +599,12 @@ class _LoginState extends State<Login> {
           behavior: SnackBarBehavior.floating,
         ),
       );
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HomeScreen(),
+        ),
+      );
     } on FirebaseAuthException catch (e) {
       debugPrint('Google Firebase Error: ${e.code} - ${e.message}');
 

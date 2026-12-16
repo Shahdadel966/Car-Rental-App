@@ -826,7 +826,7 @@ class _SignupState extends State<Signup> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('image/Signup.jpg'),
+            image: AssetImage('assets/image/Signup.jpg'),
             fit: BoxFit.fill,
           ),
         ),
@@ -1061,7 +1061,7 @@ class _SignupState extends State<Signup> {
                         children: [
                           ClipOval(
                             child: Image.asset(
-                              'image/google.jpg',
+                              'assets/image/google.jpg',
                               width: 30,
                               height: 30,
                               fit: BoxFit.cover,
