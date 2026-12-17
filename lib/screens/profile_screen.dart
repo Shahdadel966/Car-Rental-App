@@ -1,43 +1,49 @@
-
-// import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/screens/Login/Login.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-// import 'package:google_sign_in/google_sign_in.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../cubit/profile_cubit.dart';
+import 'about_screen.dart';
+import 'edit_profile_screen.dart';
+import 'help_support_screen.dart';
 import 'temporary_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   final Color purple = const Color(0xFF5420A8);
-
-  void openPage(BuildContext context, String title) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => TemporaryScreen(title: title)),
-    );
+  void openPage(BuildContext context, Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
-
-  // Future<void> logout(BuildContext context) async {
-  //   final navigator = Navigator.of(context);
-
-  //   await FirebaseAuth.instance.signOut();
-  //   await GoogleSignIn.instance.signOut();
-
-  //   navigator.pushAndRemoveUntil(
-  //     MaterialPageRoute(builder: (context) => const Login()),
-  //     (route) => false,
-  //   );
-  // }
   Future<void> logout(BuildContext context) async {
-    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (context) => const Login(),
-      ),
-          (route) => false,
+    final navigator = Navigator.of(context);
+
+    await FirebaseAuth.instance.signOut();
+    await GoogleSignIn.instance.signOut();
+
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => const Login()),
+      (route) => false,
     );
   }
+  Future<void> editProfile(BuildContext context) async {
+    final cubit = context.read<ProfileCubit>();
+
+    await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BlocProvider.value(
+          value: cubit,
+          child: EditProfileScreen(
+            name: cubit.state.name,
+            phone: cubit.state.phone,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -51,14 +57,15 @@ class ProfileScreen extends StatelessWidget {
             icon: const Icon(Icons.arrow_back),
             onPressed: () => Navigator.pop(context),
           ),
-          actions: const [
-            Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Icon(Icons.settings_outlined),
+          actions: [
+            Builder(
+              builder: (context) => IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => editProfile(context),
+              ),
             ),
           ],
         ),
-
         body: BlocBuilder<ProfileCubit, ProfileState>(
           builder: (context, state) {
             if (state.isLoading) {
@@ -82,6 +89,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 Center(child: Text(state.email)),
+                if (state.phone.isNotEmpty) Center(child: Text(state.phone)),
                 const SizedBox(height: 20),
 
                 Card(
@@ -93,44 +101,26 @@ class ProfileScreen extends StatelessWidget {
                         leading: Icon(Icons.calendar_month, color: purple),
                         title: const Text('My Bookings'),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => openPage(context, 'My Bookings'),
-                      ),
-                      ListTile(
-                        leading: Icon(Icons.credit_card, color: purple),
-                        title: const Text('Payment Methods'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => openPage(context, 'Payment Methods'),
-                      ),
-                      SwitchListTile(
-                        secondary: Icon(Icons.notifications, color: purple),
-                        title: const Text('Notifications'),
-                        activeColor: purple,
-                        value: state.notifications,
-                        onChanged: (value) {
-                          context.read<ProfileCubit>().changeNotifications(value);
-                        },
+                        onTap: () => openPage(context,
+                            const TemporaryScreen(title: 'My Bookings')),
                       ),
                       ListTile(
                         leading: Icon(Icons.help_outline, color: purple),
                         title: const Text('Help & Support'),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => openPage(context, 'Help & Support'),
+                        onTap: () =>
+                            openPage(context, const HelpSupportScreen()),
                       ),
                       ListTile(
                         leading: Icon(Icons.info_outline, color: purple),
                         title: const Text('About the App'),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => openPage(context, 'About the App'),
+                        onTap: () => openPage(context, const AboutScreen()),
                       ),
-                      // ListTile(
-                      //   leading: const Icon(Icons.logout, color: Colors.red),
-                      //   title: const Text('Log Out',
-                      //       style: TextStyle(color: Colors.red)),
-                      //   onTap: () => logout(context),
-                      // ),
                       ListTile(
                         leading: const Icon(Icons.logout, color: Colors.red),
-                        title: const Text('Log Out', style: TextStyle(color: Colors.red)),
+                        title: const Text('Log Out',
+                            style: TextStyle(color: Colors.red)),
                         onTap: () => logout(context),
                       ),
                     ],

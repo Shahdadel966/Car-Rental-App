@@ -1,3 +1,4 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,13 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class ProfileState {
   final String name;
   final String email;
-  final bool notifications;
+  final String phone;
   final bool isLoading;
 
   ProfileState({
     this.name = '',
     this.email = '',
-    this.notifications = true,
+    this.phone = '',
     this.isLoading = false,
   });
 }
@@ -32,22 +33,49 @@ class ProfileCubit extends Cubit<ProfileState> {
       return;
     }
 
-    final data = (await userDoc.get()).data() ?? {};
-
-    emit(ProfileState(
-      name: data['fullName'] ?? user!.displayName ?? '',
-      email: data['email'] ?? user!.email ?? '',
-      notifications: data['notifications'] ?? true,
-    ));
-  }
-
-  Future<void> changeNotifications(bool value) async {
     emit(ProfileState(
       name: state.name,
       email: state.email,
-      notifications: value,
+      phone: state.phone,
+      isLoading: true,
     ));
 
-    await userDoc.set({'notifications': value}, SetOptions(merge: true));
+    try {
+      final doc = await userDoc.get();
+      final data = doc.data() ?? {};
+
+      emit(ProfileState(
+        name: data['fullName'] ?? user!.displayName ?? '',
+        email: data['email'] ?? user!.email ?? '',
+        phone: data['phoneNumber'] ?? '',
+      ));
+    } catch (e) {
+      emit(ProfileState(
+        name: state.name,
+        email: state.email,
+        phone: state.phone,
+      ));
+    }
+  }
+
+  Future<bool> updateProfile(String name, String phone) async {
+    if (user == null) return false;
+
+    try {
+      await userDoc.set({
+        'fullName': name,
+        'phoneNumber': phone,
+      }, SetOptions(merge: true));
+
+      emit(ProfileState(
+        name: name,
+        email: state.email,
+        phone: phone,
+      ));
+
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 }
