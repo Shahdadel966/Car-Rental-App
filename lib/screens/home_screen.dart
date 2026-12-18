@@ -5,8 +5,10 @@ import '../cubit/car_cubit.dart';
 import '../widgets/car_card.dart';
 import 'all_cars_screen.dart';
 import 'car_details_screen.dart';
-import 'temporary_screen.dart';
-
+import 'my_bookings_screen.dart';
+import 'notifications_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -56,20 +58,63 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(
-              Icons.notifications_none,
-              color: Color(0xFF5420A8),
-            ),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const TemporaryScreen(
-                    title: 'Notifications',
-                  ),
+                  builder: (context) => const NotificationsScreen(),
                 ),
               );
             },
+            icon: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: FirebaseAuth.instance.currentUser == null
+                  ? null
+                  : FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(FirebaseAuth.instance.currentUser!.uid)
+                  .collection('notifications')
+                  .where('read', isEqualTo: false)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                final count = snapshot.data?.docs.length ?? 0;
+
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(
+                      Icons.notifications_none,
+                      color: Color(0xFF5420A8),
+                      size: 28,
+                    ),
+                    if (count > 0)
+                      Positioned(
+                        right: -7,
+                        top: -7,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          constraints: const BoxConstraints(
+                            minWidth: 18,
+                            minHeight: 18,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            count > 99 ? '99+' : '$count',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
           const SizedBox(width: 5),
         ],
@@ -127,14 +172,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(color: Colors.white70),
                     ),
                     const SizedBox(height: 15),
+
                     ElevatedButton(
                       onPressed: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const TemporaryScreen(
-                              title: 'Book Your Car',
-                            ),
+                            builder: (context) => const AllCarsScreen(),
                           ),
                         );
                       },
@@ -144,6 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: const Text('Book Now'),
                     ),
+
                   ],
                 ),
               ),
@@ -278,55 +323,54 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedItemColor: const Color(0xFF5420A8),
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
-        onTap: (index) {
-          if (index == 0) {
-            setState(() {
-              selectedIndex = 0;
-            });
-          } else if (index == 1) {
-            setState(() {
-              selectedIndex = 1;
-            });
 
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const TemporaryScreen(
-                  title: 'My Bookings',
+          onTap: (index) {
+            if (index == 0) {
+              setState(() {
+                selectedIndex = 0;
+              });
+            } else if (index == 1) {
+              setState(() {
+                selectedIndex = 1;
+              });
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MyBookingsScreen(),
                 ),
-              ),
-            ).then((_) {
-              if (mounted) {
-                setState(() {
-                  selectedIndex = 0;
-                });
-              }
-            });
-          } else if (index == 2) {
-            setState(() {
-              selectedIndex = 0;
-            });
+              ).then((_) {
+                if (mounted) {
+                  setState(() {
+                    selectedIndex = 0;
+                  });
+                }
+              });
+            } else if (index == 2) {
+              setState(() {
+                selectedIndex = 0;
+              });
 
-            FocusScope.of(context).requestFocus(searchFocusNode);
-          } else if (index == 3) {
-            setState(() {
-              selectedIndex = 3;
-            });
+              FocusScope.of(context).requestFocus(searchFocusNode);
+            } else if (index == 3) {
+              setState(() {
+                selectedIndex = 3;
+              });
 
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const ProfileScreen(),
-              ),
-            ).then((_) {
-              if (mounted) {
-                setState(() {
-                  selectedIndex = 0;
-                });
-              }
-            });
-          }
-        },
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProfileScreen(),
+                ),
+              ).then((_) {
+                if (mounted) {
+                  setState(() {
+                    selectedIndex = 0;
+                  });
+                }
+              });
+            }
+          },
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home),

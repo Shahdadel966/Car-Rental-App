@@ -7,8 +7,7 @@ import '../cubit/profile_cubit.dart';
 import 'about_screen.dart';
 import 'edit_profile_screen.dart';
 import 'help_support_screen.dart';
-import 'temporary_screen.dart';
-
+import 'my_bookings_screen.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -101,8 +100,10 @@ class ProfileScreen extends StatelessWidget {
                         leading: Icon(Icons.calendar_month, color: purple),
                         title: const Text('My Bookings'),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => openPage(context,
-                            const TemporaryScreen(title: 'My Bookings')),
+                        onTap: () => openPage(
+                          context,
+                          const MyBookingsScreen(),
+                        ),
                       ),
                       ListTile(
                         leading: Icon(Icons.help_outline, color: purple),

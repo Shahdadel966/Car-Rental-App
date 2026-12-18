@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/cubit/car_details_cubit.dart';
-import 'package:flutter_application_1/screens/temporary_screen.dart';
 import 'package:flutter_application_1/widgets/spec_item.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import '../models/car.dart';
+import '../cubit/booking_cubit.dart';
+import '../repositories/firestore_booking_repository.dart';
+import 'booking_screen.dart';
 class CarDetailsScreen extends StatelessWidget {
   final Map<String, dynamic> car;
 
@@ -265,15 +267,18 @@ class CarDetailsScreen extends StatelessWidget {
                         ),
                         onPressed: car['available'] == true
                             ? () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const TemporaryScreen(
-                                      title: 'Book Your Car',
-                                    ),
-                                  ),
-                                );
-                              }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => BlocProvider(
+                                create: (context) => BookingCubit(
+                                  FirestoreBookingRepository(),
+                                )..start(Car.fromHomeMap(car)),
+                                child: const BookingScreen(),
+                              ),
+                            ),
+                          );
+                        }
                             : null,
                         child: const Text(
                           'Book Now',

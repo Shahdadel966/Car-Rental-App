@@ -30,6 +30,9 @@ environment:
 dependencies:
   shared_preferences: ^2.5.6
   chat_ui: ^0.0.1
+  intl: ^0.20.2
+  equatable: ^2.0.7
+  flutter_local_notifications: ^19.5.0
   # register_ui: any
   # login_ui: any
   # provider: ^6.0.5
