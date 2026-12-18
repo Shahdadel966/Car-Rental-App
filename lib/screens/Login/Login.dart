@@ -130,16 +130,25 @@ class _LoginState extends State<Login> {
 
       final user = userCredential.user!;
 
-      await FirebaseFirestore.instance
+      final userDoc = FirebaseFirestore.instance
           .collection('users')
-          .doc(user.uid)
-          .set({
-        'fullName': user.displayName ?? '',
-        'email': user.email ?? '',
-        'phoneNumber': '',
-        'isPhoneVerified': false,
-        'lastLoginAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+          .doc(user.uid);
+
+      final doc = await userDoc.get();
+
+      if (!doc.exists) {
+        await userDoc.set({
+          'fullName': user.displayName ?? '',
+          'email': user.email ?? '',
+          'phoneNumber': '',
+          'isPhoneVerified': false,
+          'lastLoginAt': FieldValue.serverTimestamp(),
+        });
+      } else {
+        await userDoc.update({
+          'lastLoginAt': FieldValue.serverTimestamp(),
+        });
+      }
 
       if (!mounted) return;
 
